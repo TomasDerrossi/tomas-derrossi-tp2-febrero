@@ -1,0 +1,10 @@
+{
+  "productos": [
+    {
+      "id": 1,
+      "producto": "Test Product API",
+      "stockAmount": 5,
+      "fechaIngreso": "2026-02-09"
+    }
+  ]
+}

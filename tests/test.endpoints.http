@@ -1,0 +1,127 @@
+### API de Gestión de Productos - Tests de Endpoints
+### Este archivo contiene ejemplos de todas las operaciones disponibles en la API
+### Para usar este archivo, instale la extensión "REST Client" en VS Code
+
+### Variables de configuración
+@host = http://localhost:3000
+@apiKey = your-api-key-here
+@contentType = application/json
+
+### NOTA: Reemplace @apiKey con el valor de su API_KEY del archivo .env
+
+###
+### 1. CREAR PRODUCTO (POST) - No requiere autenticación
+# @name createProduct
+POST {{host}}/api/v1/productos
+Content-Type: {{contentType}}
+
+{
+  "producto": "Laptop Dell XPS 13",
+  "stockAmount": 10
+}
+
+###
+### 2. Extraer ID del producto creado
+@productId = {{createProduct.response.body.id}}
+
+###
+### 3. LISTAR TODOS LOS PRODUCTOS (GET) - No requiere autenticación
+GET {{host}}/api/v1/productos
+Accept: {{contentType}}
+
+###
+### 4. OBTENER PRODUCTO POR ID (GET) - No requiere autenticación
+GET {{host}}/api/v1/productos/{{productId}}
+Accept: {{contentType}}
+
+###
+### 5. ACTUALIZAR PRODUCTO (PUT) - Requiere autenticación
+PUT {{host}}/api/v1/productos/{{productId}}
+Content-Type: {{contentType}}
+x-api-key: {{apiKey}}
+
+{
+  "producto": "Laptop Dell XPS 13 (Actualizado)",
+  "stockAmount": 15
+}
+
+###
+### 6. ACTUALIZAR PARCIALMENTE (Solo stock)
+PUT {{host}}/api/v1/productos/{{productId}}
+Content-Type: {{contentType}}
+x-api-key: {{apiKey}}
+
+{
+  "stockAmount": 20
+}
+
+###
+### 7. OBTENER ALBUMS CSV - Consume API externa y genera CSV
+GET {{host}}/api/v1/albums/csv
+
+###
+### 8. ELIMINAR PRODUCTO (DELETE) - Requiere autenticación
+DELETE {{host}}/api/v1/productos/{{productId}}
+x-api-key: {{apiKey}}
+
+### ========== CASOS DE ERROR ==========
+
+###
+### 9. INTENTAR ACTUALIZAR SIN AUTENTICACIÓN (Debería fallar con 401)
+PUT {{host}}/api/v1/productos/1
+Content-Type: {{contentType}}
+
+{
+  "producto": "Sin autenticación",
+  "stockAmount": 5
+}
+
+###
+### 10. INTENTAR ELIMINAR SIN AUTENTICACIÓN (Debería fallar con 401)
+DELETE {{host}}/api/v1/productos/1
+
+###
+### 11. PRODUCTO NO ENCONTRADO (404)
+GET {{host}}/api/v1/productos/999
+Accept: {{contentType}}
+
+###
+### 12. VALIDACIÓN - Stock negativo (400)
+POST {{host}}/api/v1/productos
+Content-Type: {{contentType}}
+
+{
+  "producto": "Producto con error",
+  "stockAmount": -5
+}
+
+###
+### 13. VALIDACIÓN - Producto vacío (400)
+POST {{host}}/api/v1/productos
+Content-Type: {{contentType}}
+
+{
+  "producto": "",
+  "stockAmount": 10
+}
+
+###
+### 14. VALIDACIÓN - Sin nombre de producto (400)
+POST {{host}}/api/v1/productos
+Content-Type: {{contentType}}
+
+{
+  "stockAmount": 10
+}
+
+###
+### 15. API Key inválida (401)
+PUT {{host}}/api/v1/productos/1
+Content-Type: {{contentType}}
+x-api-key: api-key-incorrecta
+
+{
+  "producto": "Test",
+  "stockAmount": 5
+}
+
